@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0c0e16">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1248,6 +1248,70 @@
   @keyframes fxdrift { from { transform: translate3d(calc(var(--ax) * -1), -3px, 0); opacity: .45; } to { transform: translate3d(var(--ax), 4px, 0); opacity: 1; } }
   .sheetfx .fxt { top: var(--y); }
   @media (prefers-reduced-motion: reduce) { .fxt span { animation: none !important; } }
+
+  /* ================================================================
+     Golvaze performance + fixed mobile viewport
+     All decorative motion is disabled except the star behind the title.
+     ================================================================ */
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .wmstar {
+    animation: wmspin 120s linear infinite !important;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .tw { animation: none !important; opacity: .6; }
+  #fx, .sheetfx { display: none !important; }
+  .brand > .tileband,
+  .bar::before,
+  .bar .ttl::before,
+  .bar .ttl::after,
+  .sheet h3::before,
+  .banner::before,
+  .banner::after,
+  .dhead > .crest,
+  .fxr, .fxm, .fxt span {
+    animation: none !important;
+  }
+
+  /* Keep the app in its viewport: no pinch zoom or sideways page dragging. */
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+    overscroll-behavior-x: none !important;
+    touch-action: pan-y;
+  }
+  body {
+    position: relative;
+    min-width: 0;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+    overflow-x: clip;
+  }
+  .dock {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    transform: none !important;
+  }
+  .dockin {
+    width: 100%;
+    max-width: 480px;
+    min-width: 0;
+  }
+  .chips, .cjtabs, .cjw {
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+  }
+
 </style>
 </head>
 <body>
