@@ -1238,80 +1238,73 @@
   .sheetfx i.l { left: var(--x); } .sheetfx i.r { right: var(--x); }
   .sheetfx i.m1 { background-image: var(--fxspark); } .sheetfx i.m2 { background-image: var(--fxdia); } .sheetfx i.m3 { background-image: var(--fxdot); }
   @keyframes sfrise { 0% { transform: translate3d(0, 100vh, 0) scale(.6); opacity: 0; } 12% { opacity: .6; } 88% { opacity: .45; } 100% { transform: translate3d(var(--dx), -8vh, 0) scale(1); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .fxr, .fxm, .sheetfx i, .brand > .tileband, .bar::before, .bar .ttl::before, .bar .ttl::after, .sheet h3::before, .banner::before, .banner::after, .dhead > .crest { animation: none !important; } #fx, .sheetfx { display: none; } }
-  /* Надпись ровно по горизонтали; без подписи под ней */
-  .wordmark { height: 100px; }
-  .head { padding-bottom: 12px; }
-  /* Фоновые надписи плывут и «дышат» */
-  .fxt { position: absolute; left: var(--x); top: var(--y); margin: 0; white-space: nowrap; direction: rtl; font: 400 var(--fs) / 1.5 'Noto Nastaliq Urdu', Amiri, serif; color: var(--c); transform: translate(-50%, -50%) rotate(var(--r)); }
-  .fxt span { display: block; will-change: transform, opacity; animation: fxdrift var(--d) ease-in-out var(--l, 0s) infinite alternate; }
-  @keyframes fxdrift { from { transform: translate3d(calc(var(--ax) * -1), -3px, 0); opacity: .45; } to { transform: translate3d(var(--ax), 4px, 0); opacity: 1; } }
-  .sheetfx .fxt { top: var(--y); }
-  @media (prefers-reduced-motion: reduce) { .fxt span { animation: none !important; } }
-
-  /* ================================================================
-     Golvaze performance + fixed mobile viewport
-     All decorative motion is disabled except the star behind the title.
-     ================================================================ */
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-  .wmstar {
-    animation: wmspin 120s linear infinite !important;
-    transform-box: fill-box;
+  @media (prefers-reduced-motion: reduce) { .fxr, .fxm, .sheetfx i, .brand > .tileband, .bar::before, .bar .ttl::before, .bar .ttl::after, .sheet h3::before, .banner::before, .banner::after, .dhead > .crest { animation: none !important; } }
+  /* Надпись: прежний размер и неоновый свет, чуть уже по ширине */
+  .wordmark {
+    height: 100px;
+    transform: scaleX(0.9);
     transform-origin: center;
+    filter:
+      drop-shadow(-3px 2px 0 rgba(127, 180, 230, .55))
+      drop-shadow(3px -2px 0 rgba(75, 130, 214, .5))
+      drop-shadow(0 0 22px rgba(224, 121, 79, .45))
+      drop-shadow(0 0 3px rgba(251, 239, 200, .6));
   }
-  .tw { animation: none !important; opacity: .6; }
-  #fx, .sheetfx { display: none !important; }
-  .brand > .tileband,
-  .bar::before,
-  .bar .ttl::before,
-  .bar .ttl::after,
-  .sheet h3::before,
-  .banner::before,
-  .banner::after,
-  .dhead > .crest,
-  .fxr, .fxm, .fxt span {
-    animation: none !important;
-  }
+  .wm > .wmorn { height: 150px; }
+  .wm .esl { max-width: 92px; height: 50px; opacity: .9; }
+  .head { padding-bottom: 12px; }
+  /* Фоновые надписи — статичные */
+  .fxt { position: absolute; left: var(--x); top: var(--y); margin: 0; white-space: nowrap; direction: rtl; font: 400 var(--fs) / 1.5 'Noto Nastaliq Urdu', Amiri, serif; color: var(--c); transform: translate(-50%, -50%) rotate(var(--r)); }
+  .fxt span { display: block; }
+  .sheetfx .fxt { top: var(--y); }
 
-  /* Keep the app in its viewport: no pinch zoom or sideways page dragging. */
-  html, body {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden !important;
-    overscroll-behavior-x: none !important;
-    touch-action: pan-y;
+  /* ---------- performance: only the Golvaze star keeps motion ---------- */
+  .tw,
+  .fxr, .fxm, .sheetfx i,
+  .brand > .tileband,
+  .bar::before, .bar .ttl::before, .bar .ttl::after,
+  .sheet h3::before,
+  .banner::before, .banner::after,
+  .dhead > .crest,
+  .calli.live .lay, #pageArt .lay, #blobs i,
+  .fxt span,
+  .wm, .cta {
+    animation: none !important;
+    will-change: auto !important;
   }
-  body {
-    position: relative;
-    min-width: 0;
+  /* keep the rotating star behind the title — slower, quieter motion */
+  .wmstar {
+    animation: wmspin 200s linear infinite !important;
+    will-change: transform;
   }
-  .wrap {
-    width: 100%;
-    max-width: 560px;
-    min-width: 0;
-    overflow-x: clip;
-  }
-  .dock {
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
-    max-width: 100vw !important;
+  .tw { opacity: .55; }
+  .dhead > .crest { animation: none !important; }
+  /* rising sparks freeze in place instead of disappearing */
+  .fxm, .sheetfx i {
+    opacity: .42 !important;
+    bottom: auto !important;
+    top: 42% !important;
     transform: none !important;
   }
-  .dockin {
-    width: 100%;
-    max-width: 480px;
-    min-width: 0;
+  .fxm.m2 { top: 58% !important; }
+  .fxm.m3 { top: 27% !important; }
+  .sheetfx i { top: 55% !important; }
+
+  /* Prevent pinch-zoom and sideways page drag; keep vertical list scroll */
+  html {
+    touch-action: manipulation;
+    overscroll-behavior-x: none;
   }
-  .chips, .cjtabs, .cjw {
-    overscroll-behavior-x: contain;
-    touch-action: pan-x;
+  body {
+    touch-action: pan-y;
+    overscroll-behavior-x: none;
+    overflow-x: hidden;
   }
 
+  /* Симметричный зазор: чипы тегов ↔ «Новые» ↔ список */
+  .toolbar { padding-bottom: 4px; }
+  .chips, .chips.quick { padding: 6px 0 2px; }
+  .meta { padding: 6px 2px 8px; }
 </style>
 </head>
 <body>
