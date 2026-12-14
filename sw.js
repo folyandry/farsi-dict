@@ -3,7 +3,7 @@
  * Compatible with the GitHub Pages path: /farsi-dict/
  *
  * Cache strategy:
- * - App shell/navigation: network first, cached app fallback offline.
+ * - App shell/navigation: cache first, refreshed in the background.
  * - Same-origin static files: network first, cached copy on failure.
  * - External Google Fonts: cache first, then network.
  *
@@ -12,11 +12,10 @@
  */
 
 const CACHE_PREFIX = 'fa-dict-';
-const CACHE_VERSION = 'v154';
+const CACHE_VERSION = 'v155';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
-  './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
@@ -26,7 +25,7 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -61,22 +60,21 @@ async function cachedOrNetwork(request) {
   }
 }
 
-async function handleNavigation(request) {
-  try {
-    const response = await fetch(request, { cache: 'no-cache' });
+// Open instantly from cache; download the fresh page in the background for next launch.
+async function handleNavigation(event) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match('./index.html');
 
-    if (response && response.ok) {
-      const cache = await caches.open(CACHE_NAME);
-      await cache.put('./index.html', response.clone());
-    }
-
+  const update = fetch(event.request, { cache: 'no-cache' }).then(async (response) => {
+    if (response && response.ok) await cache.put('./index.html', response.clone());
     return response;
-  } catch (error) {
-    const cache = await caches.open(CACHE_NAME);
-    return (await cache.match(request))
-      || (await cache.match('./index.html'))
-      || Response.error();
+  });
+
+  if (cached) {
+    event.waitUntil(update.catch(() => {}));
+    return cached;
   }
+  return update;
 }
 
 async function handleExternalAsset(request) {
@@ -102,7 +100,7 @@ self.addEventListener('fetch', (event) => {
   const isSameOrigin = url.origin === self.location.origin;
 
   if (request.mode === 'navigate') {
-    event.respondWith(handleNavigation(request));
+    event.respondWith(handleNavigation(event));
     return;
   }
 
