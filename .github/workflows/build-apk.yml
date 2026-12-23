@@ -36,6 +36,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/www
           cp index.html android/app/src/main/assets/www/
+          cp seed.js android/app/src/main/assets/www/
           cp sw.js android/app/src/main/assets/www/
           cp manifest.webmanifest android/app/src/main/assets/www/
           cp icon-192.png android/app/src/main/assets/www/
