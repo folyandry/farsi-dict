@@ -15,12 +15,20 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Персидский словарь</title>
-<style>html{background:#0c0e16}html.boot body>*{opacity:0!important}body>*{transition:opacity .18s ease-out}</style>
-<script>document.documentElement.classList.add('boot');setTimeout(function(){document.documentElement.classList.remove('boot')},3000);</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Vazirmatn:wght@400;600&display=swap" id="fontCss" onload="this.onload=null;this.rel='stylesheet';window.fontCssReady=1;window.dispatchEvent(new Event('fontcss'))">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Vazirmatn:wght@400;600&display=swap"></noscript>
+<style>html{background:#0c0e16}html.boot body>*{opacity:0!important}body>*{transition:opacity .12s ease-out}</style>
+<script>document.documentElement.classList.add('boot');setTimeout(function(){document.documentElement.classList.remove('boot')},1200);</script>
+<script>
+/* Шрифты после первого кадра — не блокируют старт */
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Vazirmatn:wght@400;600&display=swap';
+    l.onload = function () { window.fontCssReady = 1; window.dispatchEvent(new Event('fontcss')); };
+    document.head.appendChild(l);
+  }, 50);
+});
+</script>
 <style>
   *, *::before, *::after { box-sizing: inherit; }
   [hidden] { display: none !important; }
@@ -4436,7 +4444,11 @@ var DIALOGS = [{"t":"Знакомство","d":"Приветствие, имя, 
     document.querySelectorAll('.sheet').forEach(addFx);
   })();
   document.addEventListener('contextmenu', function (e) { var t = e.target; if (!(t && t.closest && t.closest('input, textarea, [contenteditable="true"]'))) e.preventDefault(); });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }, 3000); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () {
+    var reg = function () { navigator.serviceWorker.register('sw.js').catch(function () {}); };
+    if (window.requestIdleCallback) requestIdleCallback(reg, { timeout: 5000 });
+    else setTimeout(reg, 4000);
+  });
   if (tryRestoreNativeBackup()) {
     /* данные подняты из файла после переустановки */
   }
@@ -4444,17 +4456,19 @@ var DIALOGS = [{"t":"Знакомство","d":"Приветствие, имя, 
   recompute();
   ready = true;
   render();
-  persistBackupSoon();
-  /* показываем интерфейс целиком, когда готовы список и шрифты (ждём не дольше 0,7 с) */
+  /* бэкап на диск — в простой, не на критическом пути старта */
+  setTimeout(function () { persistBackupSoon(); }, 1500);
+  /* первый кадр сразу после списка; шрифты подтянутся следом */
   (function () {
     var done = false;
-    function show() { if (done) return; done = true; requestAnimationFrame(function () { document.documentElement.classList.remove('boot'); }); }
-    function fonts() {
-      if (!document.fonts || !document.fonts.load) return show();
-      Promise.all(['400 16px Onest', '600 16px Onest', '400 20px Vazirmatn', '400 20px Amiri'].map(function (f) { return document.fonts.load(f, f.indexOf('Onest') > 0 ? 'Аа' : 'ا'); })).then(show, show);
+    function show() {
+      if (done) return;
+      done = true;
+      requestAnimationFrame(function () {
+        document.documentElement.classList.remove('boot');
+      });
     }
-    setTimeout(show, 700);
-    if (window.fontCssReady) fonts(); else window.addEventListener('fontcss', fonts, { once: true });
+    show();
   })();
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { $('.toolbar').classList.toggle('stuck', !e[0].isIntersecting && e[0].boundingClientRect.top < 0); }).observe($('#sentinel'));
   (function () {
