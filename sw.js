@@ -12,11 +12,12 @@
  */
 
 const CACHE_PREFIX = 'fa-dict-';
-const CACHE_VERSION = 'v156';
+const CACHE_VERSION = 'v157';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
   './index.html',
+  './seed.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
@@ -83,7 +84,6 @@ async function handleExternalAsset(request) {
 
   const response = await fetch(request);
 
-  // Google Fonts may return CORS or opaque responses depending on the asset.
   if (response && (response.ok || response.type === 'opaque')) {
     const cache = await caches.open(CACHE_NAME);
     await cache.put(request, response.clone());
@@ -109,7 +109,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache external font stylesheets and font files for offline rendering.
   if (
     url.hostname === 'fonts.googleapis.com' ||
     url.hostname === 'fonts.gstatic.com'
