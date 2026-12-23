@@ -85,13 +85,16 @@ public class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
 
+        // Рисуем содержимое WebView чуть раньше, до полного показа на экране
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            settings.setOffscreenPreRaster(true);
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(false);
         }
 
         CookieManager.getInstance().setAcceptCookie(true);
 
-        // Мост для бэкапа, который переживает переустановку
         webView.addJavascriptInterface(new GolvazeBridge(), "GolvazeBridge");
 
         webView.setWebChromeClient(new WebChromeClient());
@@ -204,7 +207,6 @@ public class MainActivity extends Activity {
                 MediaStore.MediaColumns._ID,
                 MediaStore.MediaColumns.DISPLAY_NAME
         };
-        // Ищем по имени файла в общем хранилище
         String selection = MediaStore.MediaColumns.DISPLAY_NAME + "=?";
         String[] args = new String[]{BACKUP_NAME};
 
