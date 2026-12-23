@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Для Android 9 и ниже: запись бэкапа в Документы -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
@@ -10,6 +9,7 @@
         android:maxSdkVersion="28" />
 
     <application
+        android:name=".GolvazeApp"
         android:allowBackup="true"
         android:label="Golvāže"
         android:icon="@drawable/ic_launcher"
